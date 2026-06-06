@@ -1,0 +1,66 @@
+<!--
+  AGENTS.md — the agent-neutral orchestrator for {{PROJECT_NAME}}.
+
+  Use this in the MULTI-AGENT tier, where more than one tool reads your repo
+  (Claude Code, Cursor, Codex, …). The trick: keep ONE real file and make the
+  others point to it, so all agents share one brain and can't drift apart.
+
+      AGENTS.md          ← the real file (this one)
+      CLAUDE.md          → symlink to AGENTS.md        (ln -s AGENTS.md CLAUDE.md)
+      .cursor/rules/*.mdc → thin pointer "read CLAUDE.md, it's the source of truth"
+
+  init.sh --multi-agent wires this up for you. Content mirrors CLAUDE.md.template;
+  see that file's comments for what each section is for.
+  Filled example: examples/multi-agent-project/AGENTS.md.
+-->
+
+# {{PROJECT_NAME}} — agent instructions
+
+> Single source of truth for every AI agent that touches this repo (Claude Code, Cursor, Codex). `CLAUDE.md` is a symlink to this file. Read it before acting.
+
+{{PROJECT_PITCH}}
+
+## Sources of truth — check before acting
+
+| Topic | File |
+|---|---|
+| Product / business context | [docs/business/overview.md](docs/business/overview.md) |
+| Constants / SSoT | [docs/business/kpis.md](docs/business/kpis.md) |
+| Architecture + ADRs | [docs/tech/](docs/tech/) · [docs/tech/decisions/](docs/tech/decisions/) |
+| Operations | [docs/ops/](docs/ops/) |
+| Doc index | [docs/README.md](docs/README.md) |
+
+**Rule:** read the relevant doc before any non-trivial change. No parallel invention, no silent contradiction.
+
+## Repos / apps
+
+<!-- For a polyrepo, list each repo. The root folder is a workspace container,
+     not necessarily a git repo. Every change belongs to exactly one repo;
+     apps communicate over their public API, never cross-repo imports. -->
+
+| Folder | Role | Stack | Deploy |
+|---|---|---|---|
+| `{{APP_1}}/` | {{APP_1_ROLE}} | {{APP_1_STACK}} | {{APP_1_DEPLOY}} |
+| `{{APP_2}}/` | {{APP_2_ROLE}} | {{APP_2_STACK}} | {{APP_2_DEPLOY}} |
+
+Each app has its own `AGENTS.md`/`CLAUDE.md` — read the app's file before editing it.
+
+## Doc architecture
+
+All docs in `docs/`. Drafts at `docs/drafts/YYYY-MM-DD-title.md` → Promoted / Archived / Abandoned (90-day rule). Changelog is one file per month, newest on top. No `.md` at repo root except `README.md` and `AGENTS.md`/`CLAUDE.md`. Full rules: [docs/README.md](docs/README.md).
+
+## Working discipline
+
+- **Doc-first.** Search and read before acting; if no doc covers it, say so and propose one.
+- **After a change:** fix any doc the change made wrong; update the SSoT (`kpis.md`) before the code that references it; add a changelog entry.
+- **No quality shortcuts.** Take the clean solution; don't offer a faster-but-dirtier alternative for arbitration.
+
+## Sensitive actions — humans only
+
+A human commits, pushes, and deploys — never an agent. Do not run `git commit/push/tag/rebase/cherry-pick/reset --hard`, any `*deploy`, `gh pr create`, `docker push`, `rm -rf`, or write to secret files (`.env`, `*.pem`, `*.key`, `credentials*`, `secrets*`). `.env.example` is allowed. If blocked, ask the human.
+
+## House rules (non-negotiable)
+
+1. Region / locale / currency: {{PRIMARY_REGION}} · `{{DEFAULT_LOCALE}}` · cents + ISO 4217.
+2. Respect prior decisions — check `docs/STACK/` "Rejected alternatives" before introducing a new tech.
+3. No `any`, no `@ts-ignore`; validate at boundaries.

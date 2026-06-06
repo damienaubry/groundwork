@@ -1,0 +1,36 @@
+# This repo ships templates, docs, and a script. It has no build output.
+# These entries exist so the structure stays clean when you work on it locally,
+# and they double as a sane default for the projects you scaffold.
+
+# Secrets — never commit these (the block-secrets hook enforces it too)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*
+secrets*
+*-keys.json
+*-tokens.json
+
+# Machine-specific Claude Code settings (keep settings.json, ignore the local one)
+.claude/settings.local.json
+
+# Hook marker files (post-format / stop-checks pattern)
+/tmp/*-touched-*
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Node (only relevant once you scaffold into a real project)
+node_modules/
+dist/
+build/
+.next/
+coverage/

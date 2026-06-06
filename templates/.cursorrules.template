@@ -1,0 +1,25 @@
+# Cursor rules for {{PROJECT_NAME}}
+#
+# This is intentionally thin. The single source of truth is CLAUDE.md / AGENTS.md
+# at the repo root — Cursor should read it and follow it. Duplicating rules here
+# only creates a second copy that drifts. Keep this to a pointer plus the few
+# guardrails worth repeating where Cursor will see them inline.
+#
+# Modern Cursor projects can use .cursor/rules/<name>.mdc with frontmatter
+# (description / globs / alwaysApply: true) instead of this file — see
+# examples/multi-agent-project/.cursor/rules/ for that form.
+
+Read CLAUDE.md at the repo root — it is the single source of truth for
+architecture, conventions, and commands. Follow it.
+
+Condensed guardrails (the full versions live in CLAUDE.md):
+
+- Doc-first: read the relevant doc under docs/ before any non-trivial change.
+- No `any`, no `@ts-ignore`. Validate inputs at boundaries.
+- No hardcoded user-facing copy (use i18n) or colors (use theme tokens).
+- Never weaken the linter/tsconfig to make an error go away.
+- Humans only commit, push, and deploy. Do not run git commit/push or any deploy
+  command. Do not write secret files (.env, *.pem, *.key); .env.example is fine.
+- Drafts go in docs/drafts/YYYY-MM-DD-title.md and must be promoted, archived,
+  or abandoned — never left to rot.
+- Run typecheck and lint before considering a change done.

@@ -1,0 +1,17 @@
+---
+description: Helios — agent rules (pointer to CLAUDE.md)
+globs:
+alwaysApply: true
+---
+
+Read CLAUDE.md at the repo root — it is the single source of truth for
+architecture, conventions, and commands. Follow it. (CLAUDE.md is a symlink to
+AGENTS.md; both are the same canonical file.)
+
+- This is a polyrepo workspace: every change belongs to exactly one repo
+  (api/ web/ mobile/). No cross-repo imports — talk over the api/ HTTP contract.
+- Doc-first: read the relevant doc under docs/ before any non-trivial change.
+- No `any`, no `@ts-ignore`. Validate inputs at boundaries.
+- Humans only commit, push, and deploy. Push to main = production deploy here.
+- Never break the api/ response contract; web/ and mobile/ depend on it.
+- Run typecheck and lint before considering a change done.

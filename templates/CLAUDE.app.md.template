@@ -1,0 +1,44 @@
+<!--
+  Per-app CLAUDE.md for {{APP_NAME}}. Lives at <app>/CLAUDE.md in a monorepo.
+  The root CLAUDE.md is auto-merged with this one; keep this file scoped to the
+  app. Same skeleton for every app — Stack / Conventions / Forbidden / Hooks /
+  Commands — so the agent always knows where to look.
+  Filled example: examples/saas-project/<app>/CLAUDE.md (see backend).
+-->
+
+# Claude — {{PROJECT_NAME}} · {{APP_NAME}}
+
+> Read alongside the root [../CLAUDE.md](../CLAUDE.md). This file only covers `{{APP_NAME}}/`.
+
+## Stack
+
+- {{APP_STACK}}
+<!-- e.g. Node 22 ESM · Express 5 · Postgres · Drizzle -->
+
+## Conventions
+
+- {{APP_CONVENTION_1}}
+- {{APP_CONVENTION_2}}
+<!-- e.g. module-oriented domains in src/modules/<domain>/{schema,types,service,controller,routes,__tests__};
+     a module never reads another module's tables; thin controllers, logic in services. -->
+
+## Forbidden
+
+- `any`, `// @ts-ignore`
+- hardcoded user-facing copy (use i18n), hardcoded colors (use theme tokens)
+- secrets in client code
+- {{APP_FORBIDDEN_EXTRA}}
+
+## Hook surface
+
+<!-- What the .claude hooks do for this app. Delete if you skipped the tooling tier. -->
+- format on edit: {{APP_FORMATTER}}
+- end-of-turn gate: {{APP_GATE}} (e.g. `pnpm typecheck && pnpm lint`)
+
+## Commands
+
+```bash
+{{APP_DEV_COMMAND}}        # run locally
+{{APP_TEST_COMMAND}}       # tests
+{{APP_TYPECHECK_COMMAND}}  # typecheck
+```

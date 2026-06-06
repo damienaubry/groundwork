@@ -1,0 +1,128 @@
+<!--
+  CLAUDE.md — root orchestrator for {{PROJECT_NAME}}.
+
+  This file is read by your AI coding agent at the start of every session.
+  It is a ROUTER, not a knowledge dump: it points to the canonical doc for
+  each topic and tells the agent to read it before acting. Keep it short.
+  Put details in docs/ and in per-app CLAUDE.md files.
+
+  Replace every {{PLACEHOLDER}}. Delete sections you don't use (e.g. §6 if you
+  are not a monorepo, §7 if you didn't install the .claude tier).
+  A filled version lives at examples/saas-project/CLAUDE.md.
+-->
+
+# Claude — {{PROJECT_NAME}}
+
+> Instructions for the AI agent. Read at the start of every session. When working in `<app>/`, also read `<app>/CLAUDE.md` (Claude Code auto-merges them).
+
+{{PROJECT_PITCH}}
+
+---
+
+## 0. Sources of truth — check before acting
+
+| Topic | File |
+|---|---|
+| Product / business context | [docs/business/overview.md](docs/business/overview.md) |
+| Constants / SSoT (IDs, region, prices, thresholds) | [docs/business/kpis.md](docs/business/kpis.md) |
+| Architecture (cross-cutting) | [docs/tech/](docs/tech/) |
+| Structural decisions (ADRs) | [docs/tech/decisions/](docs/tech/decisions/) |
+| Stack choices (one file per tech) | [docs/STACK/](docs/STACK/) |
+| Operations (deploy, runbooks) | [docs/ops/](docs/ops/) |
+| Doc index | [docs/README.md](docs/README.md) |
+
+**Rule:** before any non-trivial recommendation (product, tech, ops), search and read the relevant doc above. No parallel invention. No silent contradiction with what's documented.
+
+---
+
+## 1. Doc architecture (strict)
+
+All project docs live in `docs/`. Outside `docs/`, the only allowed `.md` are: `README.md`, `CLAUDE.md` (root + per-app), and `<app>/docs/*.md` for app-internal implementation notes.
+
+`docs/` layout: `business/` (stable context + SSoT) · `tech/` (architecture + `decisions/` ADRs) · `ops/` (deploy + `runbooks/` + `postmortems/`) · `playbooks/` (recurring how-tos) · `drafts/` (dated WIP) · `changelog/` (monthly journal) · `archive/` (obsolete, preserved) · `STACK/` (tech decisions).
+<!-- Add product/ if you ship a product with user-facing pillars. -->
+
+**Placement:**
+
+| Doc type | Where |
+|---|---|
+| Audit, dev plan, exploration, one-shot prompt | `docs/drafts/YYYY-MM-DD-title.md` |
+| Cross-cutting tech architecture | `docs/tech/topic.md` |
+| Structural decision (pattern, paradigm) | `docs/tech/decisions/NNNN-title.md` (numbered ADR) |
+| Operational procedure | `docs/ops/runbooks/topic.md` |
+| Postmortem after an incident | `docs/ops/postmortems/YYYY-MM-DD-title.md` |
+| Recurring how-to | `docs/playbooks/topic.md` |
+| Tech decision (lib, service, framework) | `docs/STACK/<tech>.md` |
+| Business fact, number, constraint | relevant section of `docs/business/` |
+
+**Draft lifecycle:** a draft is created at `docs/drafts/YYYY-MM-DD-title.md` (date prefix mandatory, never changes). It has three fates — **Promoted** (folded into its target doc, then deleted or archived), **Archived** (`mv` to `docs/archive/YYYY-MM-title.md`), or **Abandoned** (deleted). A draft that hasn't moved in **90 days** must be processed. Don't let drafts rot.
+
+**No `.md` at the repo root** other than `README.md` and `CLAUDE.md`.
+
+---
+
+## 2. Working discipline
+
+**Doc-first** — for any non-trivial request, the first step is to search and read the relevant doc. If no doc covers the topic, **say so explicitly** and propose creating one.
+
+**After a change** (code or doc):
+1. **Doc/code consistency** — if a code change made a doc wrong, fix the doc in the same change.
+2. **Update the SSoT first** — if you changed a constant, update [docs/business/kpis.md](docs/business/kpis.md) before the code that references it.
+3. **Changelog** — add an entry to `docs/changelog/YYYY-MM.md` for the current month (1–4 bullets).
+
+---
+
+## 3. No quality shortcuts
+
+Prefer the architecturally sound solution over the fast one. Do **not** present a clean "Plan A" alongside a faster-but-dirtier "Plan B" and ask which to take — that arbitration is settled: take the clean one. Replace existing workarounds in the same change rather than adding to them.
+
+If multiple clean solutions exist, present trade-offs in terms of **quality / robustness / maintainability** — not dev time. (Override only on an explicit "go fast / MVP / POC" instruction.)
+
+---
+
+## 4. Sensitive actions — humans only
+
+**A human is the only one who commits, pushes, deploys, or modifies shared state.** Never the agent.
+
+<!-- If you installed the .claude tier, hooks enforce this deterministically at the
+     tool layer (PreToolUse → deny). The block is unconditional regardless of phrasing. -->
+
+**Hard-blocked:** `git commit`, `git push`, `git tag`, `git rebase`, `git cherry-pick`, `git reset --hard`, `git branch -D`, `git checkout -`; `*deploy`, `gh pr create`, `docker push`; `rm -rf`; writes to `.env`, `*.pem`, `*.key`, `credentials*`, `secrets*` (`.env.example` is allowed).
+
+**Allowed:** edit code/docs, run tests / typecheck / lint, read git state (`status`, `diff`, `log`, `show`, `branch`).
+
+If a needed command is blocked, explain the situation and ask the human to run it. Never `--no-verify`, never bypass.
+
+---
+
+## 5. House rules (non-negotiable)
+
+<!-- The conventions that are never acceptable to violate. Examples below — edit to taste. -->
+
+1. **Region / locale / currency:** {{PRIMARY_REGION}} everywhere; default locale `{{DEFAULT_LOCALE}}`; amounts in integer cents, ISO 4217 currency codes — never floats.
+2. **Respect prior decisions:** before proposing a technology not in `docs/STACK/`, check it isn't in the "Rejected alternatives" of an existing file.
+3. **Type safety:** no `any`, no `@ts-ignore`, validate inputs at boundaries.
+<!-- 4. Add the rules specific to your project. -->
+
+---
+
+## 6. Multi-app structure
+
+<!-- Delete this section if you are not a monorepo / polyrepo. -->
+
+| Folder | Role | Conventions |
+|---|---|---|
+| `{{APP_1}}/` | {{APP_1_ROLE}} | [{{APP_1}}/CLAUDE.md]({{APP_1}}/CLAUDE.md) |
+| `{{APP_2}}/` | {{APP_2_ROLE}} | [{{APP_2}}/CLAUDE.md]({{APP_2}}/CLAUDE.md) |
+
+When working in `<app>/`, the agent auto-merges `<app>/CLAUDE.md` with this root file. Keep app-specific details there; this root stays cross-cutting.
+
+---
+
+## 7. Tooling
+
+<!-- Delete this section if you installed the --minimal tier. -->
+
+- **Skills** (`.claude/skills/`): `/ship-feature`, `/promote-draft`, `/changelog-entry`, `/audit-docs`.
+- **Subagents** (`.claude/agents/`): `code-reviewer` (read-only security + perf + arch review), `doc-keeper` (doc/code consistency).
+- **Hooks** (`.claude/settings.json` + `.claude/hooks/`): block dangerous bash + secret writes, auto-format on edit, typecheck/lint gate at end of turn (see §4).
